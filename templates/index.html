@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TODO</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    .todo-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--pico-muted-border-color);
+    }
+    .todo-row:last-child { border-bottom: none; }
+    .todo-title { flex: 1; margin: 0; }
+    .done .todo-title {
+      text-decoration: line-through;
+      color: var(--pico-muted-color);
+    }
+    button.icon {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .counts {
+      font-size: 0.85rem;
+      color: var(--pico-muted-color);
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width: 600px;">
+    <h1>TODO</h1>
+
+    <form action="/todos" method="post">
+      <div role="group">
+        <input type="text" name="title" placeholder="Add a task..." required autofocus>
+        <button type="submit">Add</button>
+      </div>
+    </form>
+
+    {% if todos %}
+    <p class="counts">
+      {{ todos | selectattr('done', 'equalto', False) | list | length }} remaining
+      &middot;
+      {{ todos | selectattr('done') | list | length }} done
+    </p>
+
+    <div>
+      {% for todo in todos %}
+      <div class="todo-row {% if todo.done %}done{% endif %}">
+
+        <form action="/todos/{{ todo.id }}/toggle" method="post" style="margin:0;">
+          <input type="checkbox"
+                 {% if todo.done %}checked{% endif %}
+                 onchange="this.form.submit()"
+                 style="margin:0;">
+        </form>
+
+        <span class="todo-title">{{ todo.title }}</span>
+
+        <form action="/todos/{{ todo.id }}/delete" method="post" style="margin:0;">
+          <button class="icon secondary outline" type="submit">✕</button>
+        </form>
+
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--pico-muted-color);">No tasks yet.</p>
+    {% endif %}
+
+  </main>
+</body>
+</html>
